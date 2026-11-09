@@ -136,6 +136,66 @@ export interface NeighborsResponse {
   links: GraphLink[];
 }
 
+export interface ReplayCheckpoint {
+  id: string;
+  label: string;
+  at: string;
+  note: string;
+}
+
+export interface ReplayStatus {
+  connected: boolean;
+  initialized: boolean;
+  dbName?: string;
+  serverVersion?: string;
+  isAtlas?: boolean;
+  counts?: { nodes: number; edges: number };
+  checkpoints: ReplayCheckpoint[];
+}
+
+export interface ReplayEvidence {
+  _id: string;
+  logicalId: string;
+  from: string;
+  to: string;
+  relType: string;
+  protocol?: string;
+  validFrom: string;
+  validTo: string | null;
+  observedAt: string;
+  observationRunId: string;
+  sourceSystem: string;
+  changeReference: string;
+  confidence: number;
+}
+
+export interface ReplayGraphResponse {
+  start: string;
+  asOf: string;
+  direction: Direction;
+  depth: number;
+  nodes: GraphNode[];
+  links: GraphLink[];
+  evidence: ReplayEvidence[];
+  truncated: boolean;
+  totalReached: number;
+  queryMs: number;
+  pipeline: unknown[];
+  stats: { impactedNodes: number; links: number; applications: number; services: number; infrastructure: number; identities: number; riskSignals: number };
+}
+
+export interface ReplayCompareResponse {
+  from: string;
+  to: string;
+  added: ReplayEvidence[];
+  removed: ReplayEvidence[];
+  unchanged: number;
+  nodeGrowth: number;
+  edgeGrowth: number;
+  before: ReplayGraphResponse['stats'];
+  after: ReplayGraphResponse['stats'];
+}
+
 async function request<T>(url: string, init?: RequestInit): Promise<T> {
   const res = await fetch(url, init);
   const body = await res.json().catch(() => ({}));
@@ -183,4 +243,12 @@ export const api = {
       })}`,
     ),
   neighbors: (nodeId: string) => request<NeighborsResponse>(`/api/graph/neighbors?${qs({ nodeId })}`),
+
+  replayStatus: () => request<ReplayStatus>('/api/replay/status'),
+  replayConnect: (body: { mongoUri: string; dbName: string }) => post<{ ok: boolean; dbName: string; serverVersion: string; graphOnly: boolean }>('/api/replay/connect', body),
+  replayInitialize: () => post<{ nodes: number; edges: number; checkpoints: number; indexes: number }>('/api/replay/initialize'),
+  replayGraph: (p: { nodeId: string; asOf: string; direction: Direction; depth: number }) =>
+    request<ReplayGraphResponse>(`/api/replay/graph?${qs(p)}`),
+  replayCompare: (p: { nodeId: string; from: string; to: string; direction: Direction; depth: number }) =>
+    request<ReplayCompareResponse>(`/api/replay/compare?${qs(p)}`),
 };

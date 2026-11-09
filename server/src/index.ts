@@ -7,6 +7,7 @@ import { errorMessage, HttpError } from './errors.js';
 import { graphRouter } from './routes/graph.js';
 import { searchRouter } from './routes/search.js';
 import { setupRouter } from './routes/setup.js';
+import { replayRouter } from './routes/replay.js';
 
 const app = express();
 app.disable('x-powered-by');
@@ -16,6 +17,7 @@ app.use(express.json({ limit: '100kb' }));
 app.use('/api/setup', setupRouter);
 app.use('/api/search', searchRouter);
 app.use('/api/graph', graphRouter);
+app.use('/api/replay', replayRouter);
 app.use('/api', (_req, _res, next) => next(new HttpError(404, 'Not found')));
 
 if (fs.existsSync(CLIENT_DIST)) {

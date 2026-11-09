@@ -4,7 +4,7 @@ import { HttpError } from '../errors.js';
 import { SEARCH_COLLECTIONS, type SearchCollectionConfig, type SearchResult } from '../searchConfig.js';
 import { getMeta } from '../seed/dbUtil.js';
 import { assertSameEmbedding } from '../seed/seedCollections.js';
-import type { Session } from '../session.js';
+import { requireEmbedConfig, type Session } from '../session.js';
 
 export interface SearchResponse {
   results: SearchResult[];
@@ -49,8 +49,9 @@ async function vectorStage(s: Session, cfg: SearchCollectionConfig, q: string, f
   if (!cfg.vectorIndex) throw new HttpError(400, `${cfg.label} do not have vector embeddings. Use text search.`);
   if (!q) throw new HttpError(400, 'A query is required for vector search.');
   const meta = await getMeta(s.db);
-  if (meta) assertSameEmbedding(meta, s.embed);
-  const queryVector = await embedQuery(s.embed, q);
+  const embed = requireEmbedConfig(s);
+  if (meta) assertSameEmbedding(meta, embed);
+  const queryVector = await embedQuery(embed, q);
   const filter = vectorFilter(filters);
   return {
     $vectorSearch: {

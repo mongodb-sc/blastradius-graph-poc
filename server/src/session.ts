@@ -14,7 +14,7 @@ export interface Session {
   client: MongoClient;
   db: Db;
   dbName: string;
-  embed: EmbedConfig;
+  embed: EmbedConfig | null;
   serverVersion: string;
   isAtlas: boolean;
 }
@@ -29,6 +29,11 @@ export function peekSession(): Session | null {
 export function getSession(): Session {
   if (!current) throw new HttpError(400, 'Not connected. Run "Test Connection" on the Setup page first.');
   return current;
+}
+
+export function requireEmbedConfig(session: Session): EmbedConfig {
+  if (!session.embed) throw new HttpError(400, 'Embedding is not configured. Use the Search Setup page before running Search or Vector features.');
+  return session.embed;
 }
 
 export async function setSession(next: Session): Promise<void> {

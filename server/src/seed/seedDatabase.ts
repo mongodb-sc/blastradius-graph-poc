@@ -1,7 +1,7 @@
 import { embedTexts } from '../embeddings.js';
 import type { Reporter } from '../jobs.js';
 import { C, edge } from '../model.js';
-import type { Session } from '../session.js';
+import { requireEmbedConfig, type Session } from '../session.js';
 import { buildAssets } from './assets.js';
 import { loadCsvSubset, type SubsetOptions } from './csvSubset.js';
 import { replaceAll, setEmbeddings, updateMeta } from './dbUtil.js';
@@ -9,7 +9,8 @@ import { replaceAll, setEmbeddings, updateMeta } from './dbUtil.js';
 const SECURITY_COLLECTIONS = [C.users, C.roles, C.devices, C.servers, C.networks, C.vulnerabilities, C.loginEvents, C.alerts, C.dataStores];
 
 export async function seedDatabase(s: Session, opts: SubsetOptions, report: Reporter) {
-  const { db, embed } = s;
+  const { db } = s;
+  const embed = requireEmbedConfig(s);
   report('Reading CSV and selecting subset…', 0.05);
   const subset = loadCsvSubset(opts);
   const assets = buildAssets(subset.applications, subset.services);

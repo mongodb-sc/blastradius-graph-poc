@@ -3,13 +3,14 @@ import { embedTexts } from '../embeddings.js';
 import { HttpError } from '../errors.js';
 import type { Reporter } from '../jobs.js';
 import { C } from '../model.js';
-import type { Session } from '../session.js';
+import { requireEmbedConfig, type EmbedConfig, type Session } from '../session.js';
 import type { AppDoc, SvcDoc } from './csvSubset.js';
 import { getMeta, replaceAll, setEmbeddings, updateMeta } from './dbUtil.js';
 import { generateSecurityData } from './securityData.js';
 
 export async function seedCollections(s: Session, report: Reporter) {
-  const { db, embed } = s;
+  const { db } = s;
+  const embed = requireEmbedConfig(s);
   const meta = await getMeta(db);
   if (!meta?.seededDatabaseAt) throw new HttpError(400, 'Run "Seed Database" first.');
   assertSameEmbedding(meta, embed);
@@ -60,7 +61,7 @@ export async function seedCollections(s: Session, report: Reporter) {
   return counts;
 }
 
-export function assertSameEmbedding(meta: { embeddingProvider?: string; embeddingModel?: string; embeddingDims?: number }, embed: Session['embed']): void {
+export function assertSameEmbedding(meta: { embeddingProvider?: string; embeddingModel?: string; embeddingDims?: number }, embed: EmbedConfig): void {
   if (meta.embeddingProvider && (meta.embeddingProvider !== embed.provider || meta.embeddingModel !== embed.model || meta.embeddingDims !== embed.dims)) {
     throw new HttpError(
       409,

@@ -2,12 +2,13 @@ import { embedTexts } from '../embeddings.js';
 import { HttpError } from '../errors.js';
 import type { Reporter } from '../jobs.js';
 import { C } from '../model.js';
-import type { Session } from '../session.js';
+import { requireEmbedConfig, type Session } from '../session.js';
 import { getMeta, setEmbeddings, updateMeta } from './dbUtil.js';
 import { assertSameEmbedding } from './seedCollections.js';
 
 export async function generateEventEmbeddings(s: Session, report: Reporter) {
-  const { db, embed } = s;
+  const { db } = s;
+  const embed = requireEmbedConfig(s);
   const meta = await getMeta(db);
   if (!meta?.seededCollectionsAt) throw new HttpError(400, 'Run "Seed Collections" first.');
   assertSameEmbedding(meta, embed);

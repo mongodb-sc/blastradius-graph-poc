@@ -4,7 +4,7 @@ import type { Reporter } from './jobs.js';
 import { C } from './model.js';
 import { SEARCH_COLLECTIONS, searchIndexDefinition, vectorIndexDefinition } from './searchConfig.js';
 import { getMeta, updateMeta } from './seed/dbUtil.js';
-import type { Session } from './session.js';
+import { requireEmbedConfig, type Session } from './session.js';
 
 const REGULAR_INDEXES: Record<string, IndexDescription[]> = {
   [C.dependencies]: [{ key: { source: 1 } }, { key: { target: 1 } }, { key: { sourceApp: 1, targetApp: 1 } }],
@@ -67,7 +67,7 @@ export async function createIndexes(s: Session, report: Reporter) {
   const { db } = s;
   const meta = await getMeta(db);
   if (!meta?.seededCollectionsAt) throw new HttpError(400, 'Run "Seed Database" and "Seed Collections" first.');
-  const dims = meta.embeddingDims ?? s.embed.dims;
+  const dims = meta.embeddingDims ?? requireEmbedConfig(s).dims;
 
   report('Creating regular indexes…', 0.05);
   for (const [name, specs] of Object.entries(REGULAR_INDEXES)) await db.collection(name).createIndexes(specs);

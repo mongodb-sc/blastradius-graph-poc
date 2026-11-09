@@ -122,7 +122,9 @@ setupRouter.get('/status', async (_req, res) => {
     dbName: s.dbName,
     serverVersion: s.serverVersion,
     isAtlas: s.isAtlas,
-    embedding: { provider: s.embed.provider, model: s.embed.model, dims: s.embed.dims, endpointHost: hostOf(s.embed.endpoint) },
+    embedding: s.embed
+      ? { provider: s.embed.provider, model: s.embed.model, dims: s.embed.dims, endpointHost: hostOf(s.embed.endpoint) }
+      : undefined,
     meta,
     counts,
     searchIndexes,
