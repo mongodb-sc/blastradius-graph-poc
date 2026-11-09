@@ -22,6 +22,15 @@ const REGULAR_INDEXES: Record<string, IndexDescription[]> = {
   [C.assets]: [{ key: { refNodeId: 1 } }],
 };
 
+export async function createRegularIndexes(db: Db): Promise<number> {
+  let created = 0;
+  for (const [name, specs] of Object.entries(REGULAR_INDEXES)) {
+    await db.collection(name).createIndexes(specs);
+    created += specs.length;
+  }
+  return created;
+}
+
 interface SearchIndexInfo {
   name: string;
   type?: string;
@@ -70,7 +79,7 @@ export async function createIndexes(s: Session, report: Reporter) {
   const dims = meta.embeddingDims ?? requireEmbedConfig(s).dims;
 
   report('Creating regular indexes…', 0.05);
-  for (const [name, specs] of Object.entries(REGULAR_INDEXES)) await db.collection(name).createIndexes(specs);
+  await createRegularIndexes(db);
 
   const actions: Record<string, string> = {};
   const targets: [Collection, string][] = [];

@@ -136,64 +136,20 @@ export interface NeighborsResponse {
   links: GraphLink[];
 }
 
-export interface ReplayCheckpoint {
-  id: string;
-  label: string;
-  at: string;
-  note: string;
-}
-
-export interface ReplayStatus {
+export interface GraphOnlyStatus {
   connected: boolean;
   initialized: boolean;
   dbName?: string;
   serverVersion?: string;
-  isAtlas?: boolean;
-  counts?: { nodes: number; edges: number };
-  checkpoints: ReplayCheckpoint[];
+  counts?: { edges: number; applications: number; services: number };
 }
 
-export interface ReplayEvidence {
-  _id: string;
-  logicalId: string;
-  from: string;
-  to: string;
-  relType: string;
-  protocol?: string;
-  validFrom: string;
-  validTo: string | null;
-  observedAt: string;
-  observationRunId: string;
-  sourceSystem: string;
-  changeReference: string;
-  confidence: number;
-}
-
-export interface ReplayGraphResponse {
-  start: string;
-  asOf: string;
-  direction: Direction;
-  depth: number;
-  nodes: GraphNode[];
-  links: GraphLink[];
-  evidence: ReplayEvidence[];
-  truncated: boolean;
-  totalReached: number;
-  queryMs: number;
-  pipeline: unknown[];
-  stats: { impactedNodes: number; links: number; applications: number; services: number; infrastructure: number; identities: number; riskSignals: number };
-}
-
-export interface ReplayCompareResponse {
-  from: string;
-  to: string;
-  added: ReplayEvidence[];
-  removed: ReplayEvidence[];
-  unchanged: number;
-  nodeGrowth: number;
-  edgeGrowth: number;
-  before: ReplayGraphResponse['stats'];
-  after: ReplayGraphResponse['stats'];
+export interface GraphOrigin {
+  nodeId: string;
+  label: string;
+  subtitle: string;
+  criticality?: string;
+  attrs: Record<string, unknown>;
 }
 
 async function request<T>(url: string, init?: RequestInit): Promise<T> {
@@ -244,11 +200,11 @@ export const api = {
     ),
   neighbors: (nodeId: string) => request<NeighborsResponse>(`/api/graph/neighbors?${qs({ nodeId })}`),
 
-  replayStatus: () => request<ReplayStatus>('/api/replay/status'),
-  replayConnect: (body: { mongoUri: string; dbName: string }) => post<{ ok: boolean; dbName: string; serverVersion: string; graphOnly: boolean }>('/api/replay/connect', body),
-  replayInitialize: () => post<{ nodes: number; edges: number; checkpoints: number; indexes: number }>('/api/replay/initialize'),
-  replayGraph: (p: { nodeId: string; asOf: string; direction: Direction; depth: number }) =>
-    request<ReplayGraphResponse>(`/api/replay/graph?${qs(p)}`),
-  replayCompare: (p: { nodeId: string; from: string; to: string; direction: Direction; depth: number }) =>
-    request<ReplayCompareResponse>(`/api/replay/compare?${qs(p)}`),
+  graphOnlyStatus: () => request<GraphOnlyStatus>('/api/graph-only/status'),
+  graphOnlyConnect: (body: { mongoUri: string; dbName: string }) => post<{ ok: boolean; dbName: string; serverVersion: string }>('/api/graph-only/connect', body),
+  graphOnlyInitialize: () => post<{ counts: Record<string, number>; regularIndexes: number; searchIndexes: number; embeddings: number }>('/api/graph-only/initialize'),
+  graphOnlyOrigins: (kind: string, limit = 24) => request<GraphOrigin[]>(`/api/graph-only/origins?${qs({ kind, limit })}`),
+  graphOnlyBlastRadius: (p: { nodeId: string; direction: Direction; depth: number; relTypes: string[]; allRelTypes: number }) =>
+    request<BlastRadiusResponse>(`/api/graph-only/blast-radius?${qs({ nodeId: p.nodeId, direction: p.direction, depth: p.depth, relTypes: p.relTypes.length === p.allRelTypes ? undefined : p.relTypes.join(',') })}`),
+  graphOnlyNeighbors: (nodeId: string) => request<NeighborsResponse>(`/api/graph-only/neighbors?${qs({ nodeId })}`),
 };

@@ -6,7 +6,7 @@ Shows the blast radius of a compromised service, application, identity, server, 
 `$graphLookup`, Atlas Search, Vector Search (VoyageAI `voyage-4` via `ai.mongodb.com`, or OpenAI) and `$rankFusion` hybrid search.
 See [Monica_POC_Plan.md](Monica_POC_Plan.md) for the design.
 
-The additive **Graph Replay** page demonstrates the same blast-radius pattern without Atlas Search, Vector Search, or an embedding provider. It uses only regular compound indexes and an effective-dated `$graphLookup` traversal.
+The additive **Graph Lookup** page demonstrates the same blast-radius pattern without Atlas Search, Vector Search, or an embedding provider. It uses only regular compound indexes and `$graphLookup` traversal.
 
 ## Prerequisites
 
@@ -35,11 +35,11 @@ Production-style: `npm run build && npm start` (Express serves the built UI at h
 6. **Generate Event Embeddings** – embeds login event narratives.
 7. **Search** page → Text / Vector / Hybrid search with facets, then **Show blast radius** on any result to open the D3 force-directed graph.
 
-### Graph-only temporal replay
+### GraphLookup-only blast radius
 
-Open **Graph Replay** and reuse the existing Atlas connection, or connect with only a MongoDB URI and database name. **Initialize Graph Replay** creates four isolated collections—`temporal_graph_nodes`, `temporal_graph_edges`, `observation_runs`, and `dependency_changes`—plus eight regular indexes. It does not alter the Search demo collections or indexes.
+Open **Graph Lookup** and reuse the existing Atlas connection, or connect with only an Atlas driver URI and database name. **Build Graph Dataset** loads the same synthetic application, service, identity, infrastructure, vulnerability, and data topology without generating embeddings or Search indexes.
 
-Select any of the five audit checkpoints to replay device `DEV-NY-PAY-1042`. The page shows the point-in-time hierarchy, added and removed dependencies, growth metrics, source evidence, effective intervals, and the exact aggregation pipeline. The graph-only and Search connections are held separately, so either demo can remain live.
+Select an origin from an ordinary indexed list or enter an exact graph node ID. The page supports upstream, downstream, and all-connections traversal, the complete D3 blast-radius visualization, impact scoring, and exact pipeline disclosure. The graph-only and Search connections are held separately, so either demo can remain live.
 
 Re-running **Seed Database** with a different subset rebuilds everything consistently (run steps 4–6 again afterwards).
 
@@ -73,10 +73,10 @@ server/src/
   indexes.ts, searchConfig.ts
   queries/search.ts          $search / $searchMeta / $vectorSearch / $rankFusion
   queries/graph.ts           $graphLookup blast radius, neighbours, scoring
-  queries/replay.ts          effective-dated $graphLookup + timestamp comparison
-  temporal/                  isolated temporal model, seed scenario and session
+  graphOnly/                 no-embedding seed path and isolated connection
+  routes/graphOnly.ts        indexed origins + graph-only $graphLookup API
 client/src/
-  pages/Setup.tsx, pages/Search.tsx, pages/GraphReplay.tsx
+  pages/Setup.tsx, pages/Search.tsx, pages/GraphLookup.tsx
   components/BlastRadiusView.tsx
   components/graph/          D3 ForceGraph, Legend, styles
 ```

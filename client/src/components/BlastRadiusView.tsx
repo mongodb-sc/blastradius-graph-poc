@@ -7,6 +7,10 @@ import Legend from './graph/Legend';
 interface Props {
   origin: { nodeId: string; label: string };
   onClose: () => void;
+  graphClient?: {
+    blastRadius: typeof api.blastRadius;
+    neighbors: typeof api.neighbors;
+  };
 }
 
 const linkKey = (l: GraphLink) => `${l.source}|${l.target}|${l.relType}|${l.protocol ?? ''}`;
@@ -19,7 +23,7 @@ function toggle(set: Set<string>, key: string): Set<string> {
   return next;
 }
 
-export default function BlastRadiusView({ origin, onClose }: Props) {
+export default function BlastRadiusView({ origin, onClose, graphClient = api }: Props) {
   const [startId, setStartId] = useState(origin.nodeId);
   const [direction, setDirection] = useState<Direction>('both');
   const [depth, setDepth] = useState(2);
@@ -44,7 +48,7 @@ export default function BlastRadiusView({ origin, onClose }: Props) {
     setLoading(true);
     setError(null);
     try {
-      const res = await api.blastRadius({ nodeId: startId, direction, depth, relTypes, allRelTypes: ALL_REL_TYPES.length });
+      const res = await graphClient.blastRadius({ nodeId: startId, direction, depth, relTypes, allRelTypes: ALL_REL_TYPES.length });
       setData(res);
       setNodes(res.nodes);
       setLinks(res.links);
@@ -54,7 +58,7 @@ export default function BlastRadiusView({ origin, onClose }: Props) {
     } finally {
       setLoading(false);
     }
-  }, [startId, direction, depth, relTypes]);
+  }, [startId, direction, depth, relTypes, graphClient]);
 
   useEffect(() => {
     void run();
@@ -62,7 +66,7 @@ export default function BlastRadiusView({ origin, onClose }: Props) {
 
   async function expand(n: GraphNode) {
     try {
-      const res = await api.neighbors(n.id);
+      const res = await graphClient.neighbors(n.id);
       setNodes((prev) => {
         const have = new Set(prev.map((x) => x.id));
         const parentHop = n.hop ?? 0;

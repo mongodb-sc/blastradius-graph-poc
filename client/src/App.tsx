@@ -1,9 +1,9 @@
 import { useState } from 'react';
 import SearchPage from './pages/Search';
 import SetupPage from './pages/Setup';
-import GraphReplayPage from './pages/GraphReplay';
+import GraphLookupPage from './pages/GraphLookup';
 
-type Page = 'setup' | 'search' | 'replay';
+type Page = 'setup' | 'search' | 'graph';
 
 export default function App() {
   const [page, setPage] = useState<Page>('setup');
@@ -20,8 +20,8 @@ export default function App() {
           <button className={page === 'search' ? 'active' : ''} onClick={() => setPage('search')}>
             Search
           </button>
-          <button className={page === 'replay' ? 'active' : ''} onClick={() => setPage('replay')}>
-            Graph Replay
+          <button className={page === 'graph' ? 'active' : ''} onClick={() => setPage('graph')}>
+            Graph Lookup
           </button>
         </nav>
         <div className="topbar-note">MongoDB Atlas · $graphLookup · Atlas Search · Vector Search · $rankFusion</div>
@@ -33,8 +33,8 @@ export default function App() {
         <div hidden={page !== 'search'}>
           <SearchPage active={page === 'search'} />
         </div>
-        <div hidden={page !== 'replay'}>
-          <GraphReplayPage active={page === 'replay'} />
+        <div hidden={page !== 'graph'}>
+          <GraphLookupPage active={page === 'graph'} />
         </div>
       </main>
     </div>
