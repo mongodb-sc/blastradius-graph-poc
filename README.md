@@ -1,4 +1,4 @@
-# Monica Enterprise Blast Radius POC
+# Enterprise Blast Radius POC
 
 A focused MongoDB Atlas demonstration for exploring the upstream and downstream impact of enterprise service failures.
 
