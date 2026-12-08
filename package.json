@@ -1,26 +1,18 @@
 {
   "name": "monica-blast-radius-poc",
-  "version": "0.1.0",
   "private": true,
-  "type": "module",
+  "version": "0.1.0",
+  "workspaces": [
+    "server",
+    "client"
+  ],
   "scripts": {
-    "dev": "concurrently -k \"npm:dev:server\" \"npm:dev:web\"",
-    "dev:server": "node --watch server/index.js",
-    "dev:web": "vite",
-    "build": "vite build",
-    "start": "node server/index.js",
-    "check": "node --check server/index.js && node --check server/data/demoData.js && vite build"
-  },
-  "dependencies": {
-    "dotenv": "^17.2.3",
-    "express": "^5.1.0",
-    "mongodb": "^7.0.0",
-    "react": "^19.2.0",
-    "react-dom": "^19.2.0"
+    "dev": "concurrently -k -n server,client -c blue,green \"npm run dev -w server\" \"npm run dev -w client\"",
+    "build": "npm run build -w server && npm run build -w client",
+    "typecheck": "npm run typecheck -w server && npm run typecheck -w client",
+    "start": "npm run start -w server"
   },
   "devDependencies": {
-    "@vitejs/plugin-react": "^5.1.0",
-    "concurrently": "^9.2.1",
-    "vite": "^7.2.2"
+    "concurrently": "^10.0.6"
   }
 }
